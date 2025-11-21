@@ -1,0 +1,48 @@
+services:
+  # Serviço Web (Nginx)
+  nginx:
+    image: nginx:alpine
+    container_name: poetry_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - poetry_net
+
+  # Serviço Backend (PHP 8.3 + FPM)
+  php:
+    build:
+      context: ./docker/php
+    container_name: poetry_php
+    volumes:
+      - ./backend:/var/www/html
+    networks:
+      - poetry_net
+
+  # Banco de Dados (MySQL)
+  db:
+    image: mysql:8.0
+    container_name: poetry_db
+    environment:
+      MYSQL_DATABASE: poetry_db
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: userpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - poetry_net
+
+# --- ATENÇÃO: As linhas abaixo devem estar coladas na margem esquerda ---
+networks:
+  poetry_net:
+    driver: bridge
+
+volumes:
+  db_data:
